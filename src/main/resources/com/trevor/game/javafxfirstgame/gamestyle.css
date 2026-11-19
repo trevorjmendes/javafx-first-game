@@ -5,6 +5,9 @@
 .player {
     -fx-fill: green;
 }
+.barrel {
+    -fx-fill: linear-gradient(to top, green 80%, orange 80%);
+}
 .enemy {
     -fx-fill: red;
 }

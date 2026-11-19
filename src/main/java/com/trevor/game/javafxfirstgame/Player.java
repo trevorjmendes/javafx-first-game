@@ -2,8 +2,12 @@ package com.trevor.game.javafxfirstgame;
 
 //TODO: Add projectile shooter
 //TODO: Make velocity loss mathematically correct
+//TODO: Player has-a barrel
 
 public class Player extends GameObject {
+    private Barrel barrel;
+    private double barrelWidth;
+    private double barrelHeight;
     private double gravityMult;
     private double speed;
     private double jumpSpeed;
@@ -11,12 +15,23 @@ public class Player extends GameObject {
     private boolean onGround;
     public Player() {
         super(0, 0, 0, 0, 80,  60, 30);
+        barrelWidth = 8;
+        barrelHeight = 40;
+        barrel = new Barrel(
+                getxPosition() + getWidth() / 2 - barrelWidth / 2,
+                getyPosition() - barrelHeight,
+                getxVelocity(),
+                getyVelocity(),
+                getMass(),
+                barrelWidth,
+                barrelHeight);
         gravityMult = 8;
         speed = 8;
         jumpSpeed = 75;
         kineticFrictionCoef = 0.93;
     }
     public void setGravityMult(double gravityMult) {this.gravityMult = gravityMult;}
+    public Barrel getBarrel() {return barrel;}
     public void update(double dt, InputManager inputManager, GameWorld world) {
         // input
         if (inputManager.isLeftPressed()) {
@@ -73,6 +88,8 @@ public class Player extends GameObject {
         // finalizing enemy position
         setxPosition(nextX);
         setyPosition(nextY);
+        barrel.setxPosition(nextX + getWidth() / 2 - barrelWidth / 2);
+        barrel.setyPosition(nextY - barrelHeight);
     }
 
 }

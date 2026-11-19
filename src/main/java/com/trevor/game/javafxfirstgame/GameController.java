@@ -10,6 +10,7 @@ import javafx.scene.layout.VBox;
 import java.io.IOException;
 
 //TODO: Make enemies all have random starting velocities
+//TODO: Make barrel show up
 
 public class GameController {
     private SceneHandler sceneHandler;
@@ -28,6 +29,8 @@ public class GameController {
     private InputManager inputManager;
     private Player player;
     private PlayerView playerView;
+    private Barrel barrel;
+    private BarrelView barrelView;
     @FXML
     private Pane gamePane;
     @FXML
@@ -84,6 +87,9 @@ public class GameController {
                 }
                 enemyManager.resetOOBEnemies();
                 playerView.render();
+                barrelView.render();
+
+
             }
         };
     }
@@ -92,13 +98,17 @@ public class GameController {
         player.setxPosition(gamePane.getWidth() / 2);
         player.setyPosition(gamePane.getHeight() - player.getHeight());
         playerView = new PlayerView(player);
+        barrelView = new BarrelView(player.getBarrel());
         playerView.render();
-        gamePane.getChildren().add(playerView.getNode());
+        barrelView.render();
+        gamePane.getChildren().addAll(playerView.getNode(), barrelView.getNode());
 
     }
     public void removePlayer() {
         gamePane.getChildren().remove(playerView.getNode());
+        gamePane.getChildren().remove(barrelView.getNode());
         player = null;
+        barrel = null;
     }
 
     public void onSceneEnter() {
@@ -119,7 +129,7 @@ public class GameController {
         gamePane.setOnMouseClicked(e -> {
             onMiss();
         });
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 2; i++) {
             waveManager.createEmptyWave();
             for (int j = 0; j < i + 1; j++) {
                 double randXVelocity = (Math.random() * 200) - 100; // between -100 and 100
