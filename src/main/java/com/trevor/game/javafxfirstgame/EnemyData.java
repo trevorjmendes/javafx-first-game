@@ -1,6 +1,5 @@
 package com.trevor.game.javafxfirstgame;
 
-//TODO: Make start startingVelocity field, a vector (two elements, x and y)
 public class EnemyData {
     private final EnemyType type;
     private final double gravityMult;

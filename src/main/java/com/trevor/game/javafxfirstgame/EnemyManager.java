@@ -5,14 +5,7 @@ import javafx.scene.layout.Pane;
 import java.util.ArrayList;
 
 //TODO: Make explode function
-//TODO: Make bigger enemies fall faster
 //TODO: Incorporate mass into physics (heavier = faster fall)
-//TODO: Make ballistic wall penetrations (x axis)
-
-// Made enemies able to pass through ceiling no problem
-// Fixed enemies sinking thru floor (stopped gravity making enemies accelerate thru floor)
-// Made ground impact penetration angularly consistent
-// Made gravity always apply to enemies/player
 
 public class EnemyManager {
     private ArrayList<Enemy> enemies;
