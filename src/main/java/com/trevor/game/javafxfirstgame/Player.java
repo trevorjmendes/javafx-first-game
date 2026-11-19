@@ -2,19 +2,19 @@ package com.trevor.game.javafxfirstgame;
 
 //TODO: Add projectile shooter
 //TODO: Make velocity loss mathematically correct
-//TODO: Make kinetic friction coefficient field
 
-//Made jump energy conserve (like in jump king)
 public class Player extends GameObject {
     private double gravityMult;
     private double speed;
     private double jumpSpeed;
+    private double kineticFrictionCoef;
     private boolean onGround;
     public Player() {
         super(0, 0, 0, 0, 80,  60, 30);
         gravityMult = 8;
         speed = 8;
         jumpSpeed = 75;
+        kineticFrictionCoef = 0.93;
     }
     public void setGravityMult(double gravityMult) {this.gravityMult = gravityMult;}
     public void update(double dt, InputManager inputManager, GameWorld world) {
@@ -46,7 +46,7 @@ public class Player extends GameObject {
         double left = 0;
         if (nextY >= floor) {
             setyVelocity(0);
-            setxVelocity(getxVelocity() * 0.93);
+            setxVelocity(getxVelocity() * kineticFrictionCoef); // <---- KINETIC FRICTION
             nextY = floor;
             onGround = true;
         } else {
