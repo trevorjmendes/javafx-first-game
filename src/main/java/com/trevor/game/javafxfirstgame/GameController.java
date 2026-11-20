@@ -6,6 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.transform.Rotate;
 
 import java.io.IOException;
 
@@ -31,6 +32,8 @@ public class GameController {
     private PlayerView playerView;
     private Barrel barrel;
     private BarrelView barrelView;
+    private final double[] cursorPos = {300, 200};
+
     @FXML
     private Pane gamePane;
     @FXML
@@ -99,6 +102,7 @@ public class GameController {
         player.setyPosition(gamePane.getHeight() - player.getHeight());
         playerView = new PlayerView(player);
         barrelView = new BarrelView(player.getBarrel());
+        barrel = barrelView.getBarrel();
         playerView.render();
         barrelView.render();
         gamePane.getChildren().addAll(playerView.getNode(), barrelView.getNode());
@@ -124,6 +128,18 @@ public class GameController {
         inputManager = new InputManager();
         addPlayer();
 
+        gamePane.setOnMouseMoved(event -> {
+            // make barrel point toward cursor
+            cursorPos[0] = event.getX();
+            cursorPos[1] = event.getY();
+            double dx = barrel.getPivotPoint()[0] - cursorPos[0];
+            double dy = barrel.getPivotPoint()[1] - cursorPos[1];
+
+            double angle = -Math.toDegrees(Math.atan2(dx, dy));
+            System.out.println(angle);
+            barrel.setAngle(angle);
+            barrelView.update();
+        });
         gamePane.setOnKeyPressed(e -> inputManager.keyPressed(e.getCode()));
         gamePane.setOnKeyReleased(e -> inputManager.keyReleased(e.getCode()));
         gamePane.setOnMouseClicked(e -> {
@@ -133,7 +149,7 @@ public class GameController {
             waveManager.createEmptyWave();
             for (int j = 0; j < i + 1; j++) {
                 double randXVelocity = (Math.random() * 200) - 100; // between -100 and 100
-                double randYVelocity = Math.random() * 10;
+                double randYVelocity = Math.random() * 100;
                 double[] randStartVelocity = {randXVelocity, randYVelocity};
                 waveManager.addToWave(i, 1, 0.2, randStartVelocity, 30, 1);
             }

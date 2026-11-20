@@ -16,15 +16,15 @@ public class Player extends GameObject {
     public Player() {
         super(0, 0, 0, 0, 80,  60, 30);
         barrelWidth = 8;
-        barrelHeight = 40;
+        barrelHeight = 80;
         barrel = new Barrel(
-                getxPosition() + getWidth() / 2 - barrelWidth / 2,
-                getyPosition() - barrelHeight,
+                0,0,
                 getxVelocity(),
                 getyVelocity(),
                 getMass(),
                 barrelWidth,
                 barrelHeight);
+        barrel.setPosition(this);
         gravityMult = 8;
         speed = 8;
         jumpSpeed = 75;
@@ -88,8 +88,7 @@ public class Player extends GameObject {
         // finalizing enemy position
         setxPosition(nextX);
         setyPosition(nextY);
-        barrel.setxPosition(nextX + getWidth() / 2 - barrelWidth / 2);
-        barrel.setyPosition(nextY - barrelHeight);
+        barrel.setPosition(this);
     }
 
 }
