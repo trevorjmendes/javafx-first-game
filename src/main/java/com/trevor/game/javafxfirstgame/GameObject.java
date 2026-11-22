@@ -72,6 +72,9 @@ public abstract class GameObject {
         this.yVelocity = yVelocity;
     }
 
+    public boolean onGround(GameWorld world) {
+        return getyPosition() + getHeight() >= world.getHeight();
+    }
 
 
 }

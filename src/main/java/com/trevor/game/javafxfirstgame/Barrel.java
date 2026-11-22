@@ -2,8 +2,11 @@ package com.trevor.game.javafxfirstgame;
 
 import javafx.scene.transform.Rotate;
 
+import java.util.ArrayList;
+
 public class Barrel extends GameObject {
     private double angle;
+    private ArrayList<Projectile> ammunition;
     public Barrel(double xPosition,
                   double yPosition,
                   double xVelocity,
@@ -25,4 +28,9 @@ public class Barrel extends GameObject {
     public double[] getPivotPoint() {
         return new double[]{getxPosition() + getWidth() / 2, getyPosition() + getHeight()};
     }
+    public void shoot(Projectile projectile) {
+        projectile.setxVelocity(Math.cos(angle) * projectile.getStartSpeed());
+        projectile.setyVelocity(Math.sin(angle) * projectile.getStartSpeed());
+    }
+
 }

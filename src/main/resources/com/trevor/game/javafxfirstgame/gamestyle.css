@@ -8,6 +8,9 @@
 .barrel {
     -fx-fill: linear-gradient(to top, green 80%, orange 80%);
 }
+.projectile {
+    -fx-fill: grey;
+}
 .enemy {
     -fx-fill: red;
 }

@@ -2,6 +2,7 @@ package com.trevor.game.javafxfirstgame;
 
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -9,13 +10,14 @@ import javafx.scene.layout.VBox;
 import javafx.scene.transform.Rotate;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 //TODO: Make enemies all have random starting velocities
 //TODO: Make barrel show up
 
 public class GameController {
     private SceneHandler sceneHandler;
-    private GameState gameState;
     private enum InGameState {
         PLAYING,
         PAUSED,
@@ -32,8 +34,8 @@ public class GameController {
     private PlayerView playerView;
     private Barrel barrel;
     private BarrelView barrelView;
+    private ProjectileManager projectileManager;
     private final double[] cursorPos = {300, 200};
-
     @FXML
     private Pane gamePane;
     @FXML
@@ -66,7 +68,6 @@ public class GameController {
 
     @FXML
     public void initialize() {
-        gameState = GameState.IN_GAME;
         // basically each loop of animation timer is a "frame"
         gameLoop = new AnimationTimer() {
             @Override
@@ -84,8 +85,9 @@ public class GameController {
 
                 while (accumulator >= DELTA_TIME) {
                     gameWorld.update(gamePane.getWidth(), gamePane.getHeight(), gameWorld.getGravity());
-                    enemyManager.update(DELTA_TIME, gameWorld);
                     player.update(DELTA_TIME, inputManager, gameWorld);
+                    enemyManager.update(DELTA_TIME, gameWorld);
+                    projectileManager.update(DELTA_TIME, gameWorld);
                     accumulator -= DELTA_TIME;
                 }
                 enemyManager.resetOOBEnemies();
@@ -106,13 +108,16 @@ public class GameController {
         playerView.render();
         barrelView.render();
         gamePane.getChildren().addAll(playerView.getNode(), barrelView.getNode());
-
     }
     public void removePlayer() {
         gamePane.getChildren().remove(playerView.getNode());
         gamePane.getChildren().remove(barrelView.getNode());
         player = null;
         barrel = null;
+    }
+
+    public void addToScene(Node node) {
+        gamePane.getChildren().add(node);
     }
 
     public void onSceneEnter() {
@@ -126,6 +131,7 @@ public class GameController {
         waveManager = new WaveManager();
         enemyManager = new EnemyManager(gamePane, waveManager, gameWorld);
         inputManager = new InputManager();
+        projectileManager = new ProjectileManager(gamePane, gameWorld);
         addPlayer();
 
         gamePane.setOnMouseMoved(event -> {
@@ -136,14 +142,26 @@ public class GameController {
             double dy = barrel.getPivotPoint()[1] - cursorPos[1];
 
             double angle = -Math.toDegrees(Math.atan2(dx, dy));
-            System.out.println(angle);
-            barrel.setAngle(angle);
-            barrelView.update();
+            // barrel rotation lock
+            if (-90 < angle && angle < 90) {
+                barrel.setAngle(angle);
+                barrelView.update();
+            }
         });
         gamePane.setOnKeyPressed(e -> inputManager.keyPressed(e.getCode()));
         gamePane.setOnKeyReleased(e -> inputManager.keyReleased(e.getCode()));
+        // make clicking anywhere on game pane shoot a projectile
         gamePane.setOnMouseClicked(e -> {
-            onMiss();
+            double[] origin = new double[]{
+                    barrel.getxPosition(),
+                    barrel.getyPosition() + barrel.getWidth() / 2
+            };
+            Projectile bullet = projectileManager.createProjectile(
+                    300,
+                    origin
+            );
+            projectileManager.addProjectile(bullet);
+            barrel.shoot(bullet);
         });
         for (int i = 0; i < 2; i++) {
             waveManager.createEmptyWave();

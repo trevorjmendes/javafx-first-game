@@ -39,9 +39,6 @@ public class Enemy extends GameObject {
         }
         return false;
     }
-    public boolean onGround(GameWorld world) {
-        return getyPosition() + getHeight() >= world.getHeight();
-    }
     public EnemyType getTYPE() {
         return TYPE;
     }
