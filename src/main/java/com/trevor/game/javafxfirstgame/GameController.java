@@ -148,12 +148,27 @@ public class GameController {
                 barrelView.update();
             }
         });
+        gamePane.setOnMouseDragged(event -> {
+            // make barrel point toward cursor
+            cursorPos[0] = event.getX();
+            cursorPos[1] = event.getY();
+            double dx = barrel.getPivotPoint()[0] - cursorPos[0];
+            double dy = barrel.getPivotPoint()[1] - cursorPos[1];
+
+            double angle = -Math.toDegrees(Math.atan2(dx, dy));
+            // barrel rotation lock
+            if (-90 < angle && angle < 90) {
+                barrel.setAngle(angle);
+                barrelView.update();
+            }
+        });
+
         gamePane.setOnKeyPressed(e -> inputManager.keyPressed(e.getCode()));
         gamePane.setOnKeyReleased(e -> inputManager.keyReleased(e.getCode()));
         // make clicking anywhere on game pane shoot a projectile
         gamePane.setOnMouseClicked(e -> {
             Projectile bullet = projectileManager.createProjectile(
-                    300,
+                    900,
                     barrel.getMuzzle()
             );
             projectileManager.addProjectile(bullet);
