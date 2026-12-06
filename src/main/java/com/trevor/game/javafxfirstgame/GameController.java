@@ -152,13 +152,9 @@ public class GameController {
         gamePane.setOnKeyReleased(e -> inputManager.keyReleased(e.getCode()));
         // make clicking anywhere on game pane shoot a projectile
         gamePane.setOnMouseClicked(e -> {
-            double[] origin = new double[]{
-                    barrel.getxPosition(),
-                    barrel.getyPosition() + barrel.getWidth() / 2
-            };
             Projectile bullet = projectileManager.createProjectile(
                     300,
-                    origin
+                    barrel.getMuzzle()
             );
             projectileManager.addProjectile(bullet);
             barrel.shoot(bullet);

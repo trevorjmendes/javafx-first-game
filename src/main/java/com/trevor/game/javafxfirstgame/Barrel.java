@@ -28,9 +28,17 @@ public class Barrel extends GameObject {
     public double[] getPivotPoint() {
         return new double[]{getxPosition() + getWidth() / 2, getyPosition() + getHeight()};
     }
+    public double[] getMuzzle() {
+        double angleToRad = Math.toRadians(angle);
+        return new double[]{
+                getPivotPoint()[0] + getHeight() * Math.sin(angleToRad),
+                getPivotPoint()[1] + getHeight() * -Math.cos(angleToRad)
+        };
+    }
     public void shoot(Projectile projectile) {
-        projectile.setxVelocity(Math.cos(angle) * projectile.getStartSpeed());
-        projectile.setyVelocity(Math.sin(angle) * projectile.getStartSpeed());
+        double angleToRad = Math.toRadians(angle);
+        projectile.setxVelocity(Math.sin(angleToRad) * projectile.getStartSpeed());
+        projectile.setyVelocity(-Math.cos(angleToRad) * projectile.getStartSpeed());
     }
 
 }
