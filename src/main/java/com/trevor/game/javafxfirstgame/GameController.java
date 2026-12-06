@@ -203,11 +203,12 @@ public class GameController {
                 pausePane.setVisible(true);
             }
             case WIN -> {
-                removePlayer();
+                projectileManager.removeAllProjectiles();
                 overlayLayer.setMouseTransparent(false);
                 gameLoop.stop();
                 winScoreLabel.setText("Score: " + score);
                 winPane.setVisible(true);
+                removePlayer();
             }
         }
     }
@@ -250,10 +251,11 @@ public class GameController {
         sceneHandler.changeState(GameState.MENU);
     }
     public void restart() {
-        removePlayer();
+        projectileManager.removeAllProjectiles();
         enemyManager.restart();
         gameOverPane.setVisible(false);
         winPane.setVisible(false);
+        removePlayer();
         onSceneEnter();
     }
     public void pause() {

@@ -83,4 +83,14 @@ public class ProjectileManager {
             projectile.getView().render();
         }
     }
+    public void removeProjectile(Projectile projectile) {
+        gamePane.getChildren().remove(projectile.getView().getNode());
+        projectiles.remove(projectile);
+    }
+    public void removeAllProjectiles() {
+        for (Projectile projectile : projectiles) {
+            gamePane.getChildren().remove(projectile.getView().getNode());
+        }
+        projectiles.clear();
+    }
 }
