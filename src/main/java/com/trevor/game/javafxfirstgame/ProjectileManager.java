@@ -1,5 +1,3 @@
-//TODO: Fix wall collisions (projectiles sink further into left wall than right)
-
 package com.trevor.game.javafxfirstgame;
 
 import javafx.animation.PauseTransition;
@@ -31,8 +29,6 @@ public class ProjectileManager {
                 origin[1],
                 0, 0, 1, 7, 7, 1, 1);
     }
-
-
     public void addProjectile(Projectile projectile) {
         projectile.getView().render();
         projectiles.add(projectile);
@@ -59,7 +55,7 @@ public class ProjectileManager {
             // check if it's ready to explode
             if (projectile.getSpeed() <= 1) {
                 projectilesToBeRemoved.add(projectile);
-                Explosion explosion = explode(projectile, 0.4);
+                Explosion explosion = explode(projectile, projectile.getPosition(), 0.4);
                 addExplosion(explosion);
                 PauseTransition cleanup = new PauseTransition(Duration.seconds(explosion.getDuration()));
                 cleanup.setOnFinished(e -> removeExplosion(explosion));
@@ -72,9 +68,6 @@ public class ProjectileManager {
                 projectile.setyVelocity(
                         projectile.getyVelocity() + gravity);
             }
-
-
-
             // position equals velocity times change in time
             double nextY = projectile.getyPosition() + projectile.getyVelocity() * dt;
             double nextX = projectile.getxPosition() + projectile.getxVelocity() * dt;
@@ -123,8 +116,7 @@ public class ProjectileManager {
     }
 
     // EXPLODE
-    public Explosion explode(Projectile projectile, double duration) {
-        double[] position = projectile.getPosition();
+    public Explosion explode(Projectile projectile, double[] position, double duration) {
         double size = projectile.getWidth() * 3;
         return new Explosion(
                                     position[0] - size,

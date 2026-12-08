@@ -256,13 +256,8 @@ public class GameController {
         for (Projectile projectile : projectileManager.getProjectiles()) {
             for (Enemy enemy : enemyManager.getEnemies()) {
                 if (projectile.getView().getNode().getBoundsInParent().intersects(enemy.getView().getNode().getBoundsInParent())) {
-                    enemiesToBeRemoved.add(enemy);
-                    projectilesToBeRemoved.add(projectile);
-                    Explosion explosion = projectileManager.explode(projectile, 0.4);
-                    projectileManager.addExplosion(explosion);
-                    PauseTransition cleanup = new PauseTransition(Duration.seconds(explosion.getDuration()));
-                    cleanup.setOnFinished(e -> projectileManager.removeExplosion(explosion));
-                    cleanup.play();
+                    projectile.setxVelocity(0);
+                    projectile.setyVelocity(0);
                 }
             }
         }
