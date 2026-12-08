@@ -13,9 +13,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-//TODO: Make enemies all have random starting velocities
-//TODO: Make barrel show up
-
 public class GameController {
     private SceneHandler sceneHandler;
     private enum InGameState {
@@ -84,17 +81,19 @@ public class GameController {
                 accumulator += frameTime;
 
                 while (accumulator >= DELTA_TIME) {
+                    if (inGameState == InGameState.WIN) {
+                        return;
+                    }
                     gameWorld.update(gamePane.getWidth(), gamePane.getHeight(), gameWorld.getGravity());
                     player.update(DELTA_TIME, inputManager, gameWorld);
                     enemyManager.update(DELTA_TIME, gameWorld);
                     projectileManager.update(DELTA_TIME, gameWorld);
+                    checkExplosionHit();
                     accumulator -= DELTA_TIME;
                 }
                 enemyManager.resetOOBEnemies();
                 playerView.render();
                 barrelView.render();
-
-
             }
         };
     }
@@ -143,7 +142,7 @@ public class GameController {
 
             double angle = -Math.toDegrees(Math.atan2(dx, dy));
             // barrel rotation lock
-            if (-90 < angle && angle < 90) {
+            if (-120 < angle && angle < 120) {
                 barrel.setAngle(angle);
                 barrelView.update();
             }
@@ -185,10 +184,7 @@ public class GameController {
         }
         waveManager.nextWave();
         enemyManager.spawnWave();
-        makeEnemiesHittable();
-
         gamePane.requestFocus();
-
         lastTime = 0;
         gameLoop.start();
 
@@ -228,14 +224,6 @@ public class GameController {
         }
     }
 
-    public void makeEnemiesHittable() {
-        for (Enemy enemy : enemyManager.getEnemies()) {
-            enemy.getView().getNode().setOnMousePressed(e -> {
-                onHit(enemy);
-                e.consume();
-            });
-        }
-    }
     public void onHit(Enemy enemy) {
         score = (int) (score + Math.round(10 + 1000 / enemy.getWidth()));
         scoreLabel.setText("Score: " + score);
@@ -244,13 +232,11 @@ public class GameController {
             waveManager.removeWave();
             if (waveManager.nextWave()) {
                 enemyManager.spawnWave();
-                makeEnemiesHittable();
             } else if (waveManager.isEmpty()) {
                 win();
             }
         }
     }
-
     public void win() {
         setInGameState(InGameState.WIN);
     }
@@ -259,6 +245,19 @@ public class GameController {
         clicksLabel.setText("Clicks left: " + numClicks);
         if (numClicks <= 0) {
             setInGameState(InGameState.GAME_OVER);
+        }
+    }
+    public void checkExplosionHit() {
+        ArrayList<Enemy> enemiesToBeRemoved = new ArrayList<>();
+        for (Explosion explosion : projectileManager.getExplosions()) {
+            for (Enemy enemy : enemyManager.getEnemies()) {
+                if (explosion.getView().getNode().getBoundsInParent().intersects(enemy.getView().getNode().getBoundsInParent())) {
+                    enemiesToBeRemoved.add(enemy);
+                }
+            }
+        }
+        for (Enemy enemy : enemiesToBeRemoved) {
+            onHit(enemy);
         }
     }
     public void exitToMenu() throws IOException {

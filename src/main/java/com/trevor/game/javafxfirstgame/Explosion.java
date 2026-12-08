@@ -2,6 +2,7 @@ package com.trevor.game.javafxfirstgame;
 
 public class Explosion extends GameObject {
     private final double duration;
+    private final ExplosionView view;
     public Explosion(double xPosition,
                      double yPosition,
                      double xVelocity,
@@ -19,7 +20,9 @@ public class Explosion extends GameObject {
                 width,
                 height
         );
+        this.view = new ExplosionView(this);
         this.duration = duration;
     }
     public double getDuration() {return duration;}
+    public ExplosionView getView() {return view;}
 }
