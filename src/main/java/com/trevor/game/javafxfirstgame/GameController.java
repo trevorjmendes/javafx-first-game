@@ -1,6 +1,7 @@
 package com.trevor.game.javafxfirstgame;
 
 import javafx.animation.AnimationTimer;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -8,6 +9,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.transform.Rotate;
+import javafx.util.Duration;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -249,16 +251,26 @@ public class GameController {
     }
     public void checkBulletsHit() {
         ArrayList<Enemy> enemiesToBeRemoved = new ArrayList<>();
+        ArrayList<Projectile> projectilesToBeRemoved = new ArrayList<>();
+
         for (Projectile projectile : projectileManager.getProjectiles()) {
             for (Enemy enemy : enemyManager.getEnemies()) {
                 if (projectile.getView().getNode().getBoundsInParent().intersects(enemy.getView().getNode().getBoundsInParent())) {
                     enemiesToBeRemoved.add(enemy);
+                    projectilesToBeRemoved.add(projectile);
+                    Explosion explosion = projectileManager.explode(projectile, 0.4);
+                    projectileManager.addExplosion(explosion);
+                    PauseTransition cleanup = new PauseTransition(Duration.seconds(explosion.getDuration()));
+                    cleanup.setOnFinished(e -> projectileManager.removeExplosion(explosion));
+                    cleanup.play();
                 }
             }
         }
         for (Enemy enemy : enemiesToBeRemoved) {
             onHit(enemy);
         }
+        for (Projectile projectile : projectilesToBeRemoved)
+            projectileManager.removeProjectile(projectile);
     }
     public void checkExplosionHit() {
         ArrayList<Enemy> enemiesToBeRemoved = new ArrayList<>();
