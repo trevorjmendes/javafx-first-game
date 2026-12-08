@@ -28,6 +28,13 @@ public abstract class GameObject {
         this.height = height;
     }
 
+    public double[] getPosition() {
+        return new double[]{getxPosition(), getyPosition()};
+    }
+    public double getSpeed() {
+        return Math.hypot(xVelocity, yVelocity);
+    }
+
     public double getMass() {
         return mass;
     }

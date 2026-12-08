@@ -1,6 +1,12 @@
+//TODO: Fix wall collisions (projectiles sink further into left wall than right)
+
 package com.trevor.game.javafxfirstgame;
 
+import javafx.animation.PauseTransition;
+import javafx.geometry.Bounds;
 import javafx.scene.layout.Pane;
+import javafx.scene.shape.Circle;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 
@@ -20,7 +26,7 @@ public class ProjectileManager {
                 startSpeed,
                 origin[0],
                 origin[1],
-                0, 0, 1, 7, 7, 1, 0.93);
+                0, 0, 1, 7, 7, 1, 0.96);
     }
 
 
@@ -35,11 +41,25 @@ public class ProjectileManager {
             GameWorld gameWorld
     )
     {
+        ArrayList<Projectile> projectilesToBeRemoved = new ArrayList<>();
         for (Projectile projectile : projectiles) {
+            Bounds bounds = projectile.getView().getNode().getBoundsInParent();
             double left = 0;
             double right = gameWorld.getWidth() - projectile.getWidth();
             double ceiling = 0;
             double floor = gameWorld.getHeight() - projectile.getHeight();
+            // check if it's ready to explode
+            if (projectile.getSpeed() <= 1) {
+                projectilesToBeRemoved.add(projectile);
+                Explosion explosion = explode(projectile, 0.4);
+                ExplosionView explosionView = new ExplosionView(explosion);
+                explosionView.render();
+                gamePane.getChildren().add(explosionView.getNode());
+                PauseTransition cleanup = new PauseTransition(Duration.seconds(explosion.getDuration()));
+                cleanup.setOnFinished(e -> gamePane.getChildren().remove(explosionView.getNode()));
+                cleanup.play();
+                continue;
+            }
             // Integrate gravity
             double gravity = world.getGravity() * projectile.getGravityMult() * dt;
             if (!projectile.onGround(world)) {
@@ -54,7 +74,7 @@ public class ProjectileManager {
             double nextX = projectile.getxPosition() + projectile.getxVelocity() * dt;
             // --- Y collisions ---
             // enemy hits ground
-            if (nextY >= floor) {
+            if (nextY + projectile.getHeight() >= floor) {
                 double newYVelocity = projectile.getyVelocity() * (1 - projectile.getRestitution());
                 double newXVelocity = projectile.getxVelocity() * (1 - projectile.getRestitution());
 
@@ -64,15 +84,14 @@ public class ProjectileManager {
 
             // --- X collisions ---
             if (
-                    nextX + projectile.getWidth() > world.getWidth() ||
-                            nextX < 0
+                    bounds.getMinX() <= 0 ||
+                    bounds.getMaxX() >= world.getWidth()
             ) {
-                if (projectile.getyPosition() + projectile.getHeight() > 0) {
-                    double newYVelocity = projectile.getyVelocity() * (1 - projectile.getRestitution());
-                    double newXVelocity = projectile.getxVelocity() * (1 - projectile.getRestitution());
-
-                    projectile.setyVelocity(newYVelocity); // finalizing velocities
-                    projectile.setxVelocity(newXVelocity);
+                if (bounds.getMaxY() >= 0) {
+                    projectile.setyVelocity(0); // finalizing velocities
+                    projectile.setxVelocity(0);
+                    nextY = projectile.getyPosition();
+                    nextX = projectile.getxPosition();
                 }
             }
 
@@ -81,6 +100,9 @@ public class ProjectileManager {
             projectile.setyPosition(nextY);
 
             projectile.getView().render();
+        }
+        for (Projectile projectile : projectilesToBeRemoved) {
+            removeProjectile(projectile);
         }
     }
     public void removeProjectile(Projectile projectile) {
@@ -92,5 +114,20 @@ public class ProjectileManager {
             gamePane.getChildren().remove(projectile.getView().getNode());
         }
         projectiles.clear();
+    }
+
+    // EXPLODE
+    public Explosion explode(Projectile projectile, double duration) {
+        double[] position = projectile.getPosition();
+        double size = projectile.getWidth() * 2;
+        return new Explosion(
+                                    position[0] - size,
+                                    position[1] - size,
+                                    0,
+                                    0,
+                                    1,
+                                    size,
+                                    size,
+                                    duration);
     }
 }

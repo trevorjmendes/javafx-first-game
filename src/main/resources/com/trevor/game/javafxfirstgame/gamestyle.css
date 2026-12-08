@@ -11,6 +11,9 @@
 .projectile {
     -fx-fill: grey;
 }
+.explosion {
+    -fx-fill: orange;
+}
 .enemy {
     -fx-fill: red;
 }
