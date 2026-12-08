@@ -88,7 +88,7 @@ public class GameController {
                     player.update(DELTA_TIME, inputManager, gameWorld);
                     enemyManager.update(DELTA_TIME, gameWorld);
                     projectileManager.update(DELTA_TIME, gameWorld);
-                    checkExplosionHit();
+                    checkCollisions();
                     accumulator -= DELTA_TIME;
                 }
                 enemyManager.resetOOBEnemies();
@@ -247,6 +247,19 @@ public class GameController {
             setInGameState(InGameState.GAME_OVER);
         }
     }
+    public void checkBulletsHit() {
+        ArrayList<Enemy> enemiesToBeRemoved = new ArrayList<>();
+        for (Projectile projectile : projectileManager.getProjectiles()) {
+            for (Enemy enemy : enemyManager.getEnemies()) {
+                if (projectile.getView().getNode().getBoundsInParent().intersects(enemy.getView().getNode().getBoundsInParent())) {
+                    enemiesToBeRemoved.add(enemy);
+                }
+            }
+        }
+        for (Enemy enemy : enemiesToBeRemoved) {
+            onHit(enemy);
+        }
+    }
     public void checkExplosionHit() {
         ArrayList<Enemy> enemiesToBeRemoved = new ArrayList<>();
         for (Explosion explosion : projectileManager.getExplosions()) {
@@ -259,6 +272,10 @@ public class GameController {
         for (Enemy enemy : enemiesToBeRemoved) {
             onHit(enemy);
         }
+    }
+    public void checkCollisions() {
+        checkBulletsHit();
+        checkExplosionHit();
     }
     public void exitToMenu() throws IOException {
         gameLoop.stop();
