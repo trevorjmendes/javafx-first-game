@@ -23,17 +23,18 @@ public class GameController {
         GAME_OVER,
         WIN
     }
-    private EnemyManager enemyManager;
-    private WaveManager waveManager;
 
     private InGameState inGameState;
     private GameWorld gameWorld;
+    private EnemyManager enemyManager;
+    private WaveManager waveManager;
     private InputManager inputManager;
+    private ExplosionManager explosionManager;
+    private ProjectileManager projectileManager;
     private Player player;
     private PlayerView playerView;
     private Barrel barrel;
     private BarrelView barrelView;
-    private ProjectileManager projectileManager;
     private final double[] cursorPos = {300, 200};
     @FXML
     private Pane gamePane;
@@ -133,7 +134,8 @@ public class GameController {
         waveManager = new WaveManager();
         enemyManager = new EnemyManager(gamePane, waveManager, gameWorld);
         inputManager = new InputManager();
-        projectileManager = new ProjectileManager(gamePane, gameWorld);
+        explosionManager = new ExplosionManager(gamePane, gameWorld);
+        projectileManager = new ProjectileManager(explosionManager, gamePane, gameWorld);
         addPlayer();
 
         gamePane.setOnMouseMoved(event -> {
@@ -268,22 +270,17 @@ public class GameController {
         for (Projectile projectile : projectilesToBeRemoved)
             projectileManager.removeProjectile(projectile);
     }
-    public void checkExplosionHit() {
-        ArrayList<Enemy> enemiesToBeRemoved = new ArrayList<>();
-        for (Explosion explosion : projectileManager.getExplosions()) {
-            for (Enemy enemy : enemyManager.getEnemies()) {
-                if (explosion.getView().getNode().getBoundsInParent().intersects(enemy.getView().getNode().getBoundsInParent())) {
-                    enemiesToBeRemoved.add(enemy);
-                }
-            }
-        }
-        for (Enemy enemy : enemiesToBeRemoved) {
-            onHit(enemy);
-        }
-    }
     public void checkCollisions() {
         checkBulletsHit();
+        for (Enemy enemy : explosionManager.getExplodedEnemies(enemyManager.getEnemies())) {
+            onHit(enemy);
+        }
         checkExplosionHit();
+    }
+    public void checkExplosionHit() {
+        for (Enemy enemy : explosionManager.getExplodedEnemies(enemyManager.getEnemies())) {
+            onHit(enemy);
+        }
     }
     public void exitToMenu() throws IOException {
         gameLoop.stop();

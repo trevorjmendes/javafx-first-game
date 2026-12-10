@@ -10,18 +10,17 @@ import java.util.ArrayList;
 
 public class ProjectileManager {
     private ArrayList<Projectile> projectiles;
-    private ArrayList<Explosion> explosions;
+    private ExplosionManager explosionManager;
     private final Pane gamePane;
     private final GameWorld world;
 
-    public ProjectileManager(Pane gamePane, GameWorld world) {
+    public ProjectileManager(ExplosionManager explosionManager, Pane gamePane, GameWorld world) {
         projectiles = new ArrayList<>();
         this.gamePane = gamePane;
         this.world = world;
-        this.explosions = new ArrayList<>();
+        this.explosionManager = explosionManager;
     }
     public ArrayList<Projectile> getProjectiles() {return projectiles;}
-    public ArrayList<Explosion> getExplosions() {return explosions;}
     public Projectile createProjectile(double startSpeed, double[] origin) {
         return new Projectile(
                 startSpeed,
@@ -33,11 +32,6 @@ public class ProjectileManager {
         projectile.getView().render();
         projectiles.add(projectile);
         gamePane.getChildren().add(projectile.getView().getNode());
-    }
-    public void addExplosion(Explosion explosion) {
-        explosion.getView().render();
-        explosions.add(explosion);
-        gamePane.getChildren().add(explosion.getView().getNode());
     }
 
     public void update(
@@ -55,10 +49,13 @@ public class ProjectileManager {
             // check if it's ready to explode
             if (projectile.getSpeed() <= 1) {
                 projectilesToBeRemoved.add(projectile);
-                Explosion explosion = explode(projectile, projectile.getPosition(), 0.4);
-                addExplosion(explosion);
+                double size = projectile.getWidth();
+                double[] position = new double[]{0, 0};
+                double duration = projectile.getWidth() / 1000;
+                Explosion explosion = explosionManager.getExplosion(projectile.getWidth(), position, duration);
+                explosionManager.addExplosion(explosion);
                 PauseTransition cleanup = new PauseTransition(Duration.seconds(explosion.getDuration()));
-                cleanup.setOnFinished(e -> removeExplosion(explosion));
+                cleanup.setOnFinished(e -> explosionManager.removeExplosion(explosion));
                 cleanup.play();
                 continue;
             }
@@ -113,23 +110,5 @@ public class ProjectileManager {
             gamePane.getChildren().remove(projectile.getView().getNode());
         }
         projectiles.clear();
-    }
-
-    // EXPLODE
-    public Explosion explode(Projectile projectile, double[] position, double duration) {
-        double size = projectile.getWidth() * 3;
-        return new Explosion(
-                                    position[0] - size,
-                                    position[1] - size,
-                                    0,
-                                    0,
-                                    1,
-                                    size,
-                                    size,
-                                    duration);
-    }
-    public void removeExplosion(Explosion explosion) {
-        gamePane.getChildren().remove(explosion.getView().getNode());
-        explosions.remove(explosion);
     }
 }
