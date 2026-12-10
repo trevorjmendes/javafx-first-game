@@ -91,6 +91,7 @@ public class GameController {
                     enemyManager.update(DELTA_TIME, gameWorld);
                     projectileManager.update(DELTA_TIME, gameWorld);
                     checkCollisions();
+                    checkIfNoEnemies();
                     accumulator -= DELTA_TIME;
                 }
                 enemyManager.resetOOBEnemies();
@@ -175,7 +176,7 @@ public class GameController {
             projectileManager.addProjectile(bullet);
             barrel.shoot(bullet);
         });
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 10; i++) {
             waveManager.createEmptyWave();
             for (int j = 0; j < i + 1; j++) {
                 double randXVelocity = (Math.random() * 200) - 100; // between -100 and 100
@@ -230,6 +231,8 @@ public class GameController {
         score = (int) (score + Math.round(10 + 1000 / enemy.getWidth()));
         scoreLabel.setText("Score: " + score);
         enemyManager.removeEnemy(enemy);
+    }
+    public void checkIfNoEnemies() {
         if (enemyManager.getEnemies().isEmpty()) {
             waveManager.removeWave();
             if (waveManager.nextWave()) {
@@ -250,7 +253,6 @@ public class GameController {
         }
     }
     public void checkBulletsHit() {
-        ArrayList<Enemy> enemiesToBeRemoved = new ArrayList<>();
         ArrayList<Projectile> projectilesToBeRemoved = new ArrayList<>();
 
         for (Projectile projectile : projectileManager.getProjectiles()) {
@@ -258,11 +260,10 @@ public class GameController {
                 if (projectile.getView().getNode().getBoundsInParent().intersects(enemy.getView().getNode().getBoundsInParent())) {
                     projectile.setxVelocity(0);
                     projectile.setyVelocity(0);
+                    enemy.setxVelocity(0);
+                    enemy.setyVelocity(0);
                 }
             }
-        }
-        for (Enemy enemy : enemiesToBeRemoved) {
-            onHit(enemy);
         }
         for (Projectile projectile : projectilesToBeRemoved)
             projectileManager.removeProjectile(projectile);
