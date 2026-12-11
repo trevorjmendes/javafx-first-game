@@ -36,7 +36,8 @@ public class ProjectileManager {
 
     public void update(
             double dt,
-            GameWorld gameWorld
+            GameWorld gameWorld,
+            Player player
     )
     {
         ArrayList<Projectile> projectilesToBeRemoved = new ArrayList<>();
@@ -49,14 +50,7 @@ public class ProjectileManager {
             // check if it's ready to explode
             if (projectile.getSpeed() <= 1) {
                 projectilesToBeRemoved.add(projectile);
-                double size = projectile.getWidth();
-                double[] position = new double[]{0, 0};
-                double duration = projectile.getWidth() / 1000;
-                Explosion explosion = explosionManager.getExplosion(projectile.getWidth(), position, duration);
-                explosionManager.addExplosion(explosion);
-                PauseTransition cleanup = new PauseTransition(Duration.seconds(explosion.getDuration()));
-                cleanup.setOnFinished(e -> explosionManager.removeExplosion(explosion));
-                cleanup.play();
+                explode(projectile);
                 continue;
             }
             // Integrate gravity
@@ -70,7 +64,7 @@ public class ProjectileManager {
             double nextX = projectile.getxPosition() + projectile.getxVelocity() * dt;
             // --- Y collisions ---
             // enemy hits ground
-            if (nextY + projectile.getHeight() >= floor) {
+            if (nextY >= floor) {
                 double newYVelocity = projectile.getyVelocity() * (1 - projectile.getRestitution());
                 double newXVelocity = projectile.getxVelocity() * (1 - projectile.getRestitution());
 
@@ -101,6 +95,18 @@ public class ProjectileManager {
             removeProjectile(projectile);
         }
     }
+    public void explode(Projectile projectile) {
+        double[] position = {
+                projectile.getxPosition() + projectile.getWidth() / 2,
+                projectile.getyPosition() + projectile.getHeight() / 2
+        };
+        double size = projectile.getWidth() * 5;
+        Explosion explosion = explosionManager.getExplosion(projectile, position, size);
+        explosionManager.addExplosion(explosion);
+        PauseTransition cleanup = new PauseTransition(Duration.seconds(explosion.getDuration()));
+        cleanup.setOnFinished(e -> explosionManager.removeExplosion(explosion));
+        cleanup.play();
+    };
     public void removeProjectile(Projectile projectile) {
         gamePane.getChildren().remove(projectile.getView().getNode());
         projectiles.remove(projectile);

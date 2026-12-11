@@ -7,9 +7,9 @@ public class ExplosionView extends GameObjectView {
         super(
                 explosion,
                 new Circle(
-                explosion.getWidth(),
-                explosion.getWidth(),
-                explosion.getHeight()));
+                explosion.getWidth() / 2,
+                explosion.getHeight() / 2,
+                explosion.getWidth() / 2));
         super.setStyleClass("explosion");
     }
     public Explosion getExplosion() {return (Explosion) getGameObject();}

@@ -12,7 +12,7 @@
          <Pane prefHeight="46.0" styleClass="top-pane" BorderPane.alignment="TOP_CENTER">
             <HBox alignment="CENTER" prefHeight="45.0" prefWidth="800.0" spacing="10" BorderPane.alignment="CENTER">
                <Label fx:id="scoreLabel" text="Score: 0" />
-               <Label fx:id="clicksLabel" text="Clicks Left: " />
+               <Label fx:id="healthLabel" text="Health: 100" />
                <Button mnemonicParsing="false" onAction="#exitToMenu" text="Exit" />
                <Button onAction="#pause" text="Pause" />
             </HBox>

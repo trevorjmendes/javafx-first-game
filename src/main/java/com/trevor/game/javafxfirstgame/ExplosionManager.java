@@ -3,6 +3,9 @@ package com.trevor.game.javafxfirstgame;
 import javafx.scene.layout.Pane;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class ExplosionManager {
     private ArrayList<Explosion> explosions;
@@ -26,19 +29,20 @@ public class ExplosionManager {
     public void removeAllExplosions() {
         this.explosions.clear();
     }
-    public Explosion getExplosion(double size, double[] position, double duration) {
-        return new Explosion(
-                position[0] - size,
-                position[1] - size,
+    public Explosion getExplosion(GameObject objectExploding, double[] position, double size) {
+        Explosion explosion = new Explosion(
+                position[0] - size/2,
+                position[1] - size/2,
                 0,
                 0,
                 1,
                 size,
                 size,
-                duration);
+                objectExploding.getWidth()/100);
+        return explosion;
     }
-    public ArrayList<Enemy> getExplodedEnemies(ArrayList<Enemy> enemies) {
-        ArrayList<Enemy> enemiesToBeRemoved = new ArrayList<>();
+    public Set<Enemy> getExplodedEnemies(ArrayList<Enemy> enemies) {
+        Set<Enemy> enemiesToBeRemoved = new LinkedHashSet<>();
         for (Explosion explosion : explosions) {
             for (Enemy enemy : enemies) {
                 if (explosion.getView().getNode().getBoundsInParent().intersects(enemy.getView().getNode().getBoundsInParent())) {
@@ -47,5 +51,13 @@ public class ExplosionManager {
             }
         }
         return enemiesToBeRemoved;
+    }
+    public boolean explosionsHitPlayer(Player player) {
+        for (Explosion explosion : explosions) {
+            if (explosion.getView().getNode().getBoundsInParent().intersects(player.getView().getNode().getBoundsInParent())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

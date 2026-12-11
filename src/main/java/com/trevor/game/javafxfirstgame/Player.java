@@ -4,6 +4,8 @@ package com.trevor.game.javafxfirstgame;
 //TODO: Make velocity loss mathematically correct
 
 public class Player extends GameObject {
+    private PlayerView view;
+    private int health = 500;
     private Barrel barrel;
     private double barrelWidth;
     private double barrelHeight;
@@ -25,12 +27,18 @@ public class Player extends GameObject {
                 barrelHeight);
         barrel.setPosition(this);
         gravityMult = 8;
-        speed = 8;
-        jumpSpeed = 100;
+        speed = 20;
+        jumpSpeed = 200;
         kineticFrictionCoef = 0.93;
+        this.view = new PlayerView(this);
     }
+    public PlayerView getView() {return this.view;}
+    public int getHealth() {return this.health;}
     public void setGravityMult(double gravityMult) {this.gravityMult = gravityMult;}
     public Barrel getBarrel() {return barrel;}
+    public void takeDamage(int damage) {
+        health = Math.max(0, health - damage);
+    }
     public void update(double dt, InputManager inputManager, GameWorld world) {
         // input
         if (inputManager.isLeftPressed()) {

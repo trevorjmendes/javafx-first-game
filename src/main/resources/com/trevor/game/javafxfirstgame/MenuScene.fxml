@@ -9,7 +9,7 @@
             stylesheets="@menustyle.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.trevor.game.javafxfirstgame.MenuController">
    <top>
       <VBox styleClass="top-stack" alignment="CENTER" spacing="10">
-         <Label text="Click the Square"/>
+         <Label text="ROCKET TANK"/>
       </VBox>
    </top>
    <center>
