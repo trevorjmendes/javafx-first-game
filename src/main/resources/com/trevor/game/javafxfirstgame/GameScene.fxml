@@ -3,20 +3,20 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600" prefWidth="800" stylesheets="@gamestyle.css" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.trevor.game.javafxfirstgame.GameController">
+<StackPane stylesheets="@gamestyle.css" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.trevor.game.javafxfirstgame.GameController">
    <BorderPane>
       <center>
          <Pane fx:id="gamePane" BorderPane.alignment="CENTER" />
       </center>
       <top>
-         <Pane prefHeight="46.0" styleClass="top-pane" BorderPane.alignment="TOP_CENTER">
-            <HBox alignment="CENTER" prefHeight="45.0" prefWidth="800.0" spacing="10" BorderPane.alignment="CENTER">
+         <StackPane prefHeight="46.0" styleClass="top-pane" BorderPane.alignment="TOP_CENTER">
+            <HBox alignment="CENTER" spacing="10" BorderPane.alignment="CENTER">
                <Label fx:id="scoreLabel" text="Score: 0" />
                <Label fx:id="healthLabel" text="Health: 100" />
                <Button mnemonicParsing="false" onAction="#exitToMenu" text="Exit" />
                <Button onAction="#pause" text="Pause" />
             </HBox>
-         </Pane>
+         </StackPane>
       </top>
    </BorderPane>
    <StackPane fx:id="overlayLayer" mouseTransparent="true">
