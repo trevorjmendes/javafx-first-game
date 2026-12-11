@@ -4,7 +4,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import javafx.scene.layout.Region;
 
 import java.io.IOException;
 
@@ -48,7 +47,7 @@ public class SceneHandler {
         GameController controller = loader.getController();
         controller.setSceneHandler(this);
         setRoot(root);
-        ((Region) root).resize(scene.getWidth(), scene.getHeight());
+        root.resize(scene.getWidth(), scene.getHeight());
         root.applyCss();
         root.layout();
         controller.onSceneEnter();
