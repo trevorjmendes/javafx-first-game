@@ -90,9 +90,11 @@ public class GameController {
                     projectileManager.update(DELTA_TIME, gameWorld, player);
                     //checkCollisions();
                     checkBulletsHit();
+                    ammoLabel.setText("Ammo: " + player.getAmmo());
                     if (explosionManager.explosionsHitPlayer(player)) {
                         player.takeDamage(1);
                     };
+                    healthLabel.setText("Health: " + player.getHealth());
                     if(checkIfNoEnemies()) {
                         win();
                         return;
@@ -101,8 +103,6 @@ public class GameController {
                         setInGameState(InGameState.GAME_OVER);
                         return;
                     }
-                    healthLabel.setText("Health: " + player.getHealth());
-                    ammoLabel.setText("Ammo: " + player.getAmmo());
                     accumulator -= DELTA_TIME;
                 }
                 enemyManager.resetOOBEnemies();
@@ -194,7 +194,7 @@ public class GameController {
             waveManager.createEmptyWave();
             for (int j = 0; j < i + 1; j++) {
                 double randSize = 45 + Math.random() * i * 2;
-                double randXVelocity = (Math.random() * 50) - 50; // between -50 and 50
+                double randXVelocity = (Math.random() * 100) - 50; // between -50 and 50
                 double randYVelocity = (Math.random() * 100) + i*20;
                 double[] randStartVelocity = {randXVelocity, randYVelocity};
                 waveManager.addToWave(i, 1, 0.2, randStartVelocity, randSize, 1);
