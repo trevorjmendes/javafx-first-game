@@ -3,9 +3,12 @@ package com.trevor.game.javafxfirstgame;
 //TODO: Add projectile shooter
 //TODO: Make velocity loss mathematically correct
 
+import java.util.ArrayList;
+
 public class Player extends GameObject {
     private PlayerView view;
-    private int health = 500;
+    private int health = 100;
+    private int ammo = 6;
     private Barrel barrel;
     private double barrelWidth;
     private double barrelHeight;
@@ -32,6 +35,8 @@ public class Player extends GameObject {
         kineticFrictionCoef = 0.93;
         this.view = new PlayerView(this);
     }
+    public int getAmmo() {return ammo;}
+    public void setAmmo(int ammo) {this.ammo = ammo;}
     public PlayerView getView() {return this.view;}
     public int getHealth() {return this.health;}
     public void setGravityMult(double gravityMult) {this.gravityMult = gravityMult;}

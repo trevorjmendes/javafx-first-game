@@ -51,6 +51,8 @@ public class GameController {
     private Label healthLabel;
     @FXML
     private Label winScoreLabel;
+    @FXML
+    private Label ammoLabel;
     private AnimationTimer gameLoop;
     private int score;
     private static final double DELTA_TIME = 1.0 / 120.0; // 120 Hz physics
@@ -86,7 +88,8 @@ public class GameController {
                     player.update(DELTA_TIME, inputManager, gameWorld);
                     enemyManager.update(DELTA_TIME, gameWorld, player);
                     projectileManager.update(DELTA_TIME, gameWorld, player);
-                    checkCollisions();
+                    //checkCollisions();
+                    checkBulletsHit();
                     if (explosionManager.explosionsHitPlayer(player)) {
                         player.takeDamage(1);
                     };
@@ -99,6 +102,7 @@ public class GameController {
                         return;
                     }
                     healthLabel.setText("Health: " + player.getHealth());
+                    ammoLabel.setText("Ammo: " + player.getAmmo());
                     accumulator -= DELTA_TIME;
                 }
                 enemyManager.resetOOBEnemies();
@@ -142,7 +146,6 @@ public class GameController {
         enemyManager = new EnemyManager(gamePane, waveManager, explosionManager, gameWorld);
         projectileManager = new ProjectileManager(explosionManager, gamePane, gameWorld);
         addPlayer();
-
         gamePane.setOnMouseMoved(event -> {
             // make barrel point toward cursor
             cursorPos[0] = event.getX();
@@ -176,19 +179,23 @@ public class GameController {
         gamePane.setOnKeyReleased(e -> inputManager.keyReleased(e.getCode()));
         // make clicking anywhere on game pane shoot a projectile
         gamePane.setOnMouseClicked(e -> {
+            if (player.getAmmo() <= 0) {
+                return;
+            }
             Projectile bullet = projectileManager.createProjectile(
                     1600,
                     barrel.getMuzzle()
             );
             projectileManager.addProjectile(bullet);
             barrel.shoot(bullet);
+            player.setAmmo(player.getAmmo() - 1);
         });
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < 25; i++) {
             waveManager.createEmptyWave();
             for (int j = 0; j < i + 1; j++) {
-                double randSize = 20 + Math.random() * 20;
+                double randSize = 45 + Math.random() * i * 2;
                 double randXVelocity = (Math.random() * 50) - 50; // between -50 and 50
-                double randYVelocity = (Math.random() * 100) + 50;
+                double randYVelocity = (Math.random() * 100) + i*20;
                 double[] randStartVelocity = {randXVelocity, randYVelocity};
                 waveManager.addToWave(i, 1, 0.2, randStartVelocity, randSize, 1);
             }
@@ -247,6 +254,7 @@ public class GameController {
             waveManager.removeWave();
             if (waveManager.nextWave()) {
                 enemyManager.spawnWave();
+                player.setAmmo(6);
             } else if (waveManager.isEmpty()) {
                 return true;
             }

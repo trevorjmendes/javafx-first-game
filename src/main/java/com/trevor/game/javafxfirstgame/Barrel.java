@@ -6,7 +6,6 @@ import java.util.ArrayList;
 
 public class Barrel extends GameObject {
     private double angle;
-    private ArrayList<Projectile> ammunition;
     public Barrel(double xPosition,
                   double yPosition,
                   double xVelocity,
